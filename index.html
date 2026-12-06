@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Press Tokens · 并拍压片</title><link rel="stylesheet" href="press.css"></head><body><main>
+<header><h1>Press Tokens <span>并拍压片</span></h1><a href="witness.html">验收台</a></header>
+<section class="controls"><label>实体底盘 <select id="preset"><option>Fresh</option><option>Primed</option></select></label><button id="new">换台</button><label>打开原档 <input id="open" type="file" accept=".json"></label><button id="save">保存原档</button><output id="lot"></output></section>
+<div class="compare"><section><h2>实体标记</h2><dl id="marking"></dl></section><section><h2>旧三数</h2><canvas id="old" width="540" height="144" aria-label="在台总片、已封片、座数"></canvas><button id="old-png">旧图 PNG</button></section></div>
+<section><h2>选路并打</h2><div id="routes"></div><p><output id="choices"></output></p><button id="pulse">实打一拍</button> <button id="clear">清除预选</button><output id="status" aria-live="polite"></output></section>
+<section><h2>实拍明细</h2><div class="table"><table><thead><tr><th>拍</th><th>同拍实路</th><th>拍末标记</th><th>已付</th></tr></thead><tbody id="history"></tbody></table></div><button id="csv">实拍 CSV</button></section></main><script type="module" src="src/main.mjs"></script></body></html>

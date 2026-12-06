@@ -1,0 +1,4 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Press Tokens · 地方实证</title><link rel="stylesheet" href="press.css"></head><body><main>
+<header><h1>Press Tokens <span>地方实证</span></h1><a href="index.html">回压片台</a></header>
+<section><div class="controls"><label>现场 <select id="site"><option>Level</option><option>Drift</option><option>Blind</option></select></label><label>打开成件 <input id="open" type="file" accept=".json"></label><button id="read">读下一头</button><button id="csv">当地 CSV</button></div><output id="status" aria-live="polite"></output><div class="table"><table><thead><tr><th>台号</th><th>次序</th><th>湿片</th><th>压座</th><th>尘</th></tr></thead><tbody id="witness"></tbody></table></div><output id="result" aria-live="polite"></output></section>
+</main><script type="module" src="src/witness.mjs"></script></body></html>
