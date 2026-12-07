@@ -4,6 +4,7 @@ import {finished} from './workbench.mjs';
 
 const benches=Object.freeze({Level:Object.freeze({serial:'PT-LEVEL',dust:1}),Drift:Object.freeze({serial:'PT-DRIFT',dust:2}),Blind:Object.freeze({serial:'PT-BLIND',dust:null})});
 export const sites=Object.keys(benches);
+export const siteSpecs=benches;
 
 export function readGauge(raw,site,index){
   const actual=readArchive(raw);

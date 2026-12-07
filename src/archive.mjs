@@ -1,4 +1,5 @@
 import {commitPulse,format,newBench} from './workbench.mjs';
+import {places} from './stock.mjs';
 
 export function readArchive(raw){
   if(raw?.format!==format||!Array.isArray(raw.rows))throw new Error('原档格式无效');
@@ -14,6 +15,21 @@ export function markCSV(job){
   const actual=readArchive(job);
   const header='lot,beat,group,raw,head,wet,dry,packed,dust,press,fee';
   return [header,...actual.rows.map(row=>[actual.lot,row.beat,row.keys.join('+'),...row.after,row.fee].join(','))].join('\n')+'\n';
+}
+
+// 实导每拍前后七标、各实际路、消费、实产、费用及版本
+export function detailCSV(job){
+  const actual=readArchive(job);
+  const header=['lot','version','beat','routes',
+    ...places.map(p=>'before_'+p),...places.map(p=>'take_'+p),
+    ...places.map(p=>'give_'+p),...places.map(p=>'after_'+p),'pulse_fee','total_fee'];
+  const lines=[header.join(',')];
+  for(const row of actual.rows){
+    const pulseFee=row.beat===1?row.fee:row.fee-actual.rows[row.beat-2].fee;
+    lines.push([actual.lot,format,row.beat,row.keys.join('+'),
+      ...row.before,...row.take,...row.give,...row.after,pulseFee,row.fee].join(','));
+  }
+  return lines.join('\n')+'\n';
 }
 
 export function nativeDownload(name,content,mime){

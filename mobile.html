@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Press Tokens · 390 续作</title><link rel="stylesheet" href="press.css"></head><body><main class="phone">
+<header><h1>Press Tokens <span>390 独立续作页</span></h1><a href="index.html">回压片台</a></header>
+<section class="controls"><label>打开半档 <input id="open" type="file" accept=".json"></label><button id="save">下载半档</button><button id="detail-csv">明细 CSV</button></section>
+<section><h2>实体七标</h2><dl id="marking"></dl><output id="lot"></output></section>
+<section><h2>续实读选路</h2><div id="routes"></div><output id="choices"></output><button id="pulse">实打一拍</button> <button id="clear">清除预选</button><output id="status" aria-live="polite"></output></section>
+<section><h2>工单重算</h2><div class="controls"><label>打开工单 <input id="order-file" type="file" accept=".json"></label><button id="recheck">按已实做重算</button></div><output id="order-status" aria-live="polite"></output><div class="table"><table><thead><tr><th>余拍</th><th>费</th><th>路线</th></tr></thead><tbody id="order-groups"></tbody></table></div></section>
+<section><h2>实拍明细</h2><div class="table"><table><thead><tr><th>拍</th><th>路</th><th>拍末标记</th><th>已付</th></tr></thead><tbody id="history"></tbody></table></div></section>
+</main><script type="module" src="src/mobile.mjs"></script></body></html>

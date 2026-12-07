@@ -2,12 +2,15 @@ import {labels,oldCounts} from './stock.mjs';
 import {commitPulse,finished,newBench} from './workbench.mjs';
 import {routes} from './pulse.mjs';
 import {enabledGroups} from './options.mjs';
-import {markCSV,nativeDownload,readArchive} from './archive.mjs';
+import {detailCSV,markCSV,nativeDownload,readArchive} from './archive.mjs';
+import {claimOrder,planOrders,recheckOrder} from './orders.mjs';
 
 const get=id=>document.getElementById(id);
 const names={L:'送料',Q:'湿制',S:'干制',V:'换干',W:'拭尘',P:'干封',U:'湿封'};
 let bench=newBench('Fresh');
 let selected=[];
+let plan=null;
+let claim=null;
 const text=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node;};
 
 function buttonState(){
@@ -40,18 +43,60 @@ for(const [key,label] of Object.entries(names)){
   get('routes').append(button);
 }
 get('pulse').onclick=()=>{
-  try{bench=commitPulse(bench,selected);selected=[];paint();}
+  try{bench=commitPulse(bench,selected);selected=[];plan=null;claim=null;get('order-json').disabled=true;paint();paintOrders();}
   catch(error){get('status').textContent=error.message;}
 };
 get('clear').onclick=()=>{selected=[];buttonState();};
-get('new').onclick=()=>{bench=newBench(get('preset').value);selected=[];paint();};
+get('new').onclick=()=>{bench=newBench(get('preset').value);selected=[];plan=null;claim=null;get('order-json').disabled=true;paint();paintOrders();};
 get('open').onchange=async(event)=>{
   const file=event.target.files[0];if(!file)return;
-  try{bench=readArchive(JSON.parse(await file.text()));selected=[];get('preset').value=bench.preset;paint();}
+  try{bench=readArchive(JSON.parse(await file.text()));selected=[];plan=null;claim=null;get('order-json').disabled=true;get('preset').value=bench.preset;paint();paintOrders();}
   catch(error){get('status').textContent=error.message;}
   finally{event.target.value='';}
 };
 get('save').onclick=()=>nativeDownload('press-tokens.json',JSON.stringify(bench,null,2),'application/json');
 get('csv').onclick=()=>nativeDownload('actual-pulses.csv',markCSV(bench),'text/csv');
+get('detail-csv').onclick=()=>nativeDownload('actual-detail.csv',detailCSV(bench),'text/csv');
 get('old-png').onclick=()=>{const link=document.createElement('a');link.href=get('old').toDataURL('image/png');link.download='old-marking.png';link.click();};
+
+function paintOrders(){
+  const tbody=get('order-groups');
+  if(!plan){tbody.replaceChildren();get('order-summary').textContent='';return;}
+  get('order-summary').textContent=`原台 ${plan.lot} · 实首已做 ${plan.baseRows} 拍、实费 ${plan.baseFee} · 合格拍费组 ${plan.groups.length} 个 · 实际不同路线共 ${plan.totalRoutes} 条`;
+  tbody.replaceChildren(...plan.groups.map(group=>{
+    const tr=document.createElement('tr');
+    const steps=group.firstSteps.map(step=>`${step.group}(${step.count})`).join('，');
+    tr.append(...[group.beats,group.fee,group.count,group.dominated?'':'非劣',steps].map(cell=>text('td',cell)));
+    return tr;
+  }));
+}
+const limitOf=id=>{const value=Number(get(id).value);return Number.isInteger(value)&&value>=0?value:0;};
+get('plan').onclick=()=>{
+  try{
+    plan=planOrders(bench,limitOf('max-beats'),limitOf('max-fee'));
+    claim=null;get('order-json').disabled=true;
+    get('order-status').textContent=plan.groups.length?`已算出 ${plan.groups.length} 个合格组、${plan.totalRoutes} 条路线`:'没有可交的余方案，保实首并停下';
+    paintOrders();
+  }catch(error){get('order-status').textContent=error.message;}
+};
+get('claim').onclick=()=>{
+  try{
+    const maxBeats=limitOf('max-beats'),maxFee=limitOf('max-fee');
+    claim=claimOrder(bench,{maxBeats,maxFee});
+    plan=planOrders(bench,maxBeats,maxFee);
+    get('order-json').disabled=false;
+    get('order-status').textContent=`已领单 ${claim.id}：只登记限制，未写任何真拍`;
+    paintOrders();
+  }catch(error){get('order-status').textContent=error.message;}
+};
+get('recheck').onclick=()=>{
+  if(!claim){get('order-status').textContent='请先领工单';return;}
+  try{
+    const result=recheckOrder(bench,claim);
+    plan=result.plan;paintOrders();
+    get('order-status').textContent=`按实做重算：本单后已实做 ${result.elapsedBeats} 拍、实费 ${result.elapsedFee}；余方案仍有 ${plan.groups.length} 组、${plan.totalRoutes} 条`;
+  }catch(error){get('order-status').textContent=error.message;}
+};
+get('order-json').onclick=()=>{if(claim)nativeDownload(`order-${claim.id}.json`,JSON.stringify(claim,null,2),'application/json');};
 paint();
+paintOrders();

@@ -3,4 +3,9 @@
 <section class="controls"><label>实体底盘 <select id="preset"><option>Fresh</option><option>Primed</option></select></label><button id="new">换台</button><label>打开原档 <input id="open" type="file" accept=".json"></label><button id="save">保存原档</button><output id="lot"></output></section>
 <div class="compare"><section><h2>实体标记</h2><dl id="marking"></dl></section><section><h2>旧三数</h2><canvas id="old" width="540" height="144" aria-label="在台总片、已封片、座数"></canvas><button id="old-png">旧图 PNG</button></section></div>
 <section><h2>选路并打</h2><div id="routes"></div><p><output id="choices"></output></p><button id="pulse">实打一拍</button> <button id="clear">清除预选</button><output id="status" aria-live="polite"></output></section>
-<section><h2>实拍明细</h2><div class="table"><table><thead><tr><th>拍</th><th>同拍实路</th><th>拍末标记</th><th>已付</th></tr></thead><tbody id="history"></tbody></table></div><button id="csv">实拍 CSV</button></section></main><script type="module" src="src/main.mjs"></script></body></html>
+<section><h2>续作工单 <span class="hint">领单只登记限拍限费，不写真拍</span></h2>
+<div class="controls"><label>余拍 ≤ <input id="max-beats" type="number" min="0" value="8" style="width:5rem"></label><label>费用 ≤ <input id="max-fee" type="number" min="0" value="5" style="width:5rem"></label><button id="plan">算合格拍费组</button><button id="claim">领工单</button><button id="recheck">按实做重算</button><button id="order-json" disabled>下载工单</button></div>
+<output id="order-summary"></output>
+<div class="table"><table><thead><tr><th>余拍</th><th>费用</th><th>实际路线数</th><th>非劣</th><th>可追首拍（路线数）</th></tr></thead><tbody id="order-groups"></tbody></table></div>
+<output id="order-status" aria-live="polite"></output></section>
+<section><h2>实拍明细</h2><div class="table"><table><thead><tr><th>拍</th><th>同拍实路</th><th>拍末标记</th><th>已付</th></tr></thead><tbody id="history"></tbody></table></div><button id="csv">实拍 CSV</button> <button id="detail-csv">明细 CSV（前后七标/消费/实产/版本）</button></section></main><script type="module" src="src/main.mjs"></script></body></html>
